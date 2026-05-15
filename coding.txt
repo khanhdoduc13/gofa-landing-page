@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOFA - Bản đồ HD & Cảnh báo giao thông thông minh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-250px * 5)); }
+        }
+
+        .logo-slider {
+            display: flex;
+            width: calc(250px * 10);
+            animation: scroll 30s linear infinite;
+        }
+
+        /* Dừng hiệu ứng lướt khi di chuột vào để người dùng dễ click */
+        .logo-slider:hover {
+            animation-play-state: paused;
+        }
+
+        .logo-item {
+            width: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            filter: grayscale(100%);
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+
+        .logo-item:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .gofa-green { color: #008b52; }
+        .bg-gofa-green { background-color: #008b52; }
+        .border-gofa-green { border-color: #008b52; }
+        
+        /* Ẩn thanh cuộn mặc định của trình duyệt cho slider */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Style cho nội dung trong Modal */
+        .modal-content-scroll::-webkit-scrollbar { width: 8px; }
+        .modal-content-scroll::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .modal-content-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .modal-content-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Hiệu ứng lướt sáng cho nút Tải ứng dụng */
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+        .animate-shine {
+            animation: shine 3s infinite;
+        }
+
+        /* Hiệu ứng nhịp đập hướng lên trên cho nút Scroll To Top */
+        @keyframes bounce-up {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-up {
+            animation: bounce-up 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 overflow-x-hidden relative">
+
+    <nav class="w-full z-50 bg-white border-b border-gray-50 relative">
+        <div class="max-w-7xl mx-auto px-6 h-28 flex items-center justify-between">
+            <div class="flex items-center gap-14">
+                <a href="#" class="flex items-center hover:opacity-80 transition-opacity">
+                    <img src="https://drive.google.com/thumbnail?id=1SMjc7P-F-h4Qqahr2LLTdKZdb6twvAqp&sz=w400" alt="GOFA Logo" class="h-16 w-auto">
+                </a>
+                <div class="hidden md:flex gap-10 text-lg font-bold text-gray-700 tracking-wide">
+                    <a href="#features" class="hover:text-[#008b52] transition-colors">Tính năng</a>
+                    <a href="#reviews" class="hover:text-[#008b52] transition-colors">Đánh giá</a>
+                    <a href="#pricing" class="hover:text-[#008b52] transition-colors">Bảng giá</a>
+                    <a href="#faq" class="hover:text-[#008b52] transition-colors">Hỗ trợ</a>
+                    <a href="#contact" class="hover:text-[#008b52] transition-colors">Liên hệ</a>
+                </div>
+            </div>
+            
+            <!-- Nút Tải Ứng Dụng Tối Ưu CTR (Có Text) -->
+            <a href="#download" class="relative overflow-hidden bg-gradient-to-r from-[#008b52] to-[#00b368] text-white px-9 py-3.5 rounded-full text-lg font-bold transition-all duration-300 transform hover:scale-105 hover:-translate-y-0.5 shadow-[0_8px_20px_rgba(0,139,82,0.4)] flex items-center gap-2.5 group">
+                <svg class="w-6 h-6 animate-bounce group-hover:animate-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Tải ứng dụng</span>
+                <!-- Tia sáng chạy ngang -->
+                <span class="absolute top-0 -left-[100%] w-1/2 h-full block bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[45deg] animate-shine"></span>
+            </a>
+        </div>
+    </nav>
+
+    <header class="pt-16 pb-24 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <span class="inline-block px-4 py-1.5 mb-6 text-sm font-semibold bg-green-50 text-[#008b52] rounded-full">
+                Cho những chuyến đi an toàn và chủ động
+            </span>
+            <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-8 leading-[1.1]">
+                Dẫn lối tiên phong - <br><span class="gofa-green">bản đồ HD</span> từ GOFA
+            </h1>
+            <p class="max-w-3xl mx-auto text-xl text-gray-500 mb-12 leading-relaxed">
+                Bản đồ HD mô phỏng trực quan và chi tiết với thực tế, kết hợp thuật toán dẫn đường thông minh và cảnh báo giao thông theo thời gian thực giúp trải nghiệm lái xe của người Việt thêm chủ động.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mb-20">
+                <a href="#download" class="bg-gofa-green text-white px-8 py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-transform text-center">Trải nghiệm HD MAP</a>
+                <a href="#features" class="border-2 border-gray-200 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-gray-50 transition-colors text-center">Tìm hiểu thêm</a>
+            </div>
+            
+            <!-- Slider Khu Vực Đầu Trang -->
+            <div class="relative max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl shadow-green-900/20 group" id="hero-slider-container">
+                
+                <!-- Track chứa các ảnh (Đã bỏ transition cứng ở HTML để JS xử lý mượt) -->
+                <div class="flex w-full h-full" id="hero-slider-track">
+                    <!-- Slide 1 -->
+                    <div class="w-full flex-shrink-0 relative">
+                        <img src="https://drive.google.com/thumbnail?id=1N74881MtqJNq60OWES51--bYMbwSbhwC&sz=w1200" alt="GOFA Slide 1" class="w-full h-full object-cover aspect-video">
+                    </div>
+                    <!-- Slide 2 -->
+                    <div class="w-full flex-shrink-0 relative">
+                        <img src="https://drive.google.com/thumbnail?id=1Vk3pB9I2t6L-uYX1Xq4UnjCPNf9Lf1gc&sz=w1200" alt="GOFA Slide 2" class="w-full h-full object-cover aspect-video">
+                    </div>
+                    <!-- Slide 3 -->
+                    <div class="w-full flex-shrink-0 relative">
+                        <img src="https://drive.google.com/thumbnail?id=122-bbdFfCAoxqcf0p33SCoPMqcc_dDfw&sz=w1200" alt="GOFA Slide 3" class="w-full h-full object-cover aspect-video">
+                    </div>
+                    <!-- Slide 4 -->
+                    <div class="w-full flex-shrink-0 relative">
+                        <img src="https://drive.google.com/thumbnail?id=1G6ET123umPuxnKb1u3z9fCc6ZIVLI_fI&sz=w1200" alt="GOFA Slide 4" class="w-full h-full object-cover aspect-video">
+                    </div>
+                </div>
+
+                <!-- Nút Mũi Tên Trái/Phải (Hiện khi hover) -->
+                <button onclick="moveHeroSlide(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/70 hover:bg-white rounded-full flex items-center justify-center text-gray-800 shadow-lg opacity-0 group-hover:opacity-100 transition-all focus:outline-none backdrop-blur-sm z-10">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <button onclick="moveHeroSlide(1)" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/70 hover:bg-white rounded-full flex items-center justify-center text-gray-800 shadow-lg opacity-0 group-hover:opacity-100 transition-all focus:outline-none backdrop-blur-sm z-10">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+
+                <!-- Dấu chấm chỉ báo -->
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-10" id="hero-slider-dots">
+                    <!-- Sẽ được tạo tự động bằng Javascript -->
+                </div>
+            </div>
+            
+        </div>
+    </header>
+
+    <section class="py-20 bg-gray-50 overflow-hidden relative">
+        <!-- Hai dải mờ 2 bên giúp tăng cảm giác slider đang chạy ra/vào -->
+        <div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-gray-50 to-transparent z-10 pointer-events-none"></div>
+        <div class="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none"></div>
+
+        <div class="mb-16">
+            <div class="logo-slider">
+                <!-- Bộ 5 link gốc -->
+                <a href="https://vnexpress.net/gofa-ra-mat-ban-do-chi-tiet-giao-thong-viet-nam-5064970.html" target="_blank" class="logo-item font-bold text-xl">VnExpress</a>
+                <a href="https://www.facebook.com/Otofun.Community/posts/pfbid02GnqK9KGfu8e5y4zr2qkwr3iJaYDbgTQUUXwvKaQvwCEyhvQRTrdo4wQv5YKF4ALkl" target="_blank" class="logo-item font-bold text-xl">Otofun</a>
+                <a href="https://www.facebook.com/baodientuvtv/posts/pfbid02qrfxaNAtzqtocFoPcNGUf3MmEE9ayXiobXhHKXsobqWoicxQz34DYt9s6ARdhyY3l" target="_blank" class="logo-item font-bold text-xl">VTV</a>
+                <a href="https://www.facebook.com/groups/OFFB.VN/posts/27134707802837080" target="_blank" class="logo-item font-bold text-xl">OFFB</a>
+                <a href="https://www.facebook.com/groups/otoplusvn/posts/27196318343363441" target="_blank" class="logo-item font-bold text-xl">OTO+</a>
+                
+                <!-- Bộ 5 link nhân bản (Tạo vòng lặp vô cực) -->
+                <a href="https://vnexpress.net/gofa-ra-mat-ban-do-chi-tiet-giao-thong-viet-nam-5064970.html" target="_blank" class="logo-item font-bold text-xl">VnExpress</a>
+                <a href="https://www.facebook.com/Otofun.Community/posts/pfbid02GnqK9KGfu8e5y4zr2qkwr3iJaYDbgTQUUXwvKaQvwCEyhvQRTrdo4wQv5YKF4ALkl" target="_blank" class="logo-item font-bold text-xl">Otofun</a>
+                <a href="https://www.facebook.com/baodientuvtv/posts/pfbid02qrfxaNAtzqtocFoPcNGUf3MmEE9ayXiobXhHKXsobqWoicxQz34DYt9s6ARdhyY3l" target="_blank" class="logo-item font-bold text-xl">VTV</a>
+                <a href="https://www.facebook.com/groups/OFFB.VN/posts/27134707802837080" target="_blank" class="logo-item font-bold text-xl">OFFB</a>
+                <a href="https://www.facebook.com/groups/otoplusvn/posts/27196318343363441" target="_blank" class="logo-item font-bold text-xl">OTO+</a>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-4xl font-bold gofa-green mb-2">300k+</div>
+                <div class="text-sm text-gray-500 font-medium">km dữ liệu đường</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold gofa-green mb-2">5000+</div>
+                <div class="text-sm text-gray-500 font-medium">camera giao thông</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold gofa-green mb-2">15.000+</div>
+                <div class="text-sm text-gray-500 font-medium">biển báo tốc độ</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold gofa-green mb-2">500K+</div>
+                <div class="text-sm text-gray-500 font-medium">người dùng thực tế</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Tính năng nổi bật</h2>
+                <div class="w-20 h-1.5 bg-gofa-green rounded-full mx-auto"></div>
+            </div>
+
+            <div class="space-y-32">
+                <div class="flex flex-col md:flex-row items-center gap-12 lg:gap-20">
+                    <div class="flex-1 space-y-6">
+                        <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-3xl">🗺️</div>
+                        <h3 class="text-3xl lg:text-4xl font-bold leading-tight">Bản đồ HD trực quan <br>và chi tiết</h3>
+                        <p class="text-lg text-gray-500 leading-relaxed">Là đơn vị tiên phong đưa bản đồ giao thông chi tiết ra thị trường tại Việt Nam, GOFA luôn đồng hành cùng bạn trên mọi chuyến đi với giao diện trực quan, rõ ràng nhất.</p>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="bg-gray-100 rounded-[2rem] aspect-video lg:aspect-[4/3] flex items-center justify-center text-gray-400 shadow-xl shadow-gray-200/50 overflow-hidden">
+                            <img src="https://drive.google.com/thumbnail?id=16RJvEEjHo1vml48aicyUqtDF75w_4-ON&sz=w1200" alt="Bản đồ HD trực quan" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row-reverse items-center gap-12 lg:gap-20">
+                    <div class="flex-1 space-y-6">
+                        <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-3xl">📸</div>
+                        <h3 class="text-3xl lg:text-4xl font-bold leading-tight">Cảnh báo giao thông <br>chính xác</h3>
+                        <p class="text-lg text-gray-500 leading-relaxed">Với hệ thống dữ liệu được tự động cập nhật hàng tuần trên toàn quốc, hành trình của bạn sẽ luôn được an toàn trước các cảnh báo tốc độ giới hạn, camera AI, camera phạt nguội...</p>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="bg-gray-100 rounded-[2rem] aspect-video lg:aspect-[4/3] flex items-center justify-center text-gray-400 shadow-xl shadow-gray-200/50 overflow-hidden">
+                            <img src="https://drive.google.com/thumbnail?id=1UWX1ymWClDUun0WQfTYLt4PSibT4EJGo&sz=w1200" alt="Cảnh báo giao thông chính xác" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center gap-12 lg:gap-20">
+                    <div class="flex-1 space-y-6">
+                        <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-3xl">⚡</div>
+                        <h3 class="text-3xl lg:text-4xl font-bold leading-tight">Thuật toán dẫn đường <br>thông minh</h3>
+                        <p class="text-lg text-gray-500 leading-relaxed">Kết hợp giữa thuật toán dẫn đường từ Google Maps với lịch sử di chuyển của người dùng, GOFA sẽ thiết kế lộ trình di chuyển phù hợp và tối ưu nhất trên từng điểm đến.</p>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="bg-gray-100 rounded-[2rem] aspect-video lg:aspect-[4/3] flex items-center justify-center text-gray-400 shadow-xl shadow-gray-200/50 overflow-hidden">
+                            <img src="https://drive.google.com/thumbnail?id=10LX3qX6pamUX8SUs8lAcmA8WZBuMKhHy&sz=w1200" alt="Thuật toán dẫn đường thông minh" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row-reverse items-center gap-12 lg:gap-20">
+                    <div class="flex-1 space-y-6">
+                        <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-3xl">🤖</div>
+                        <h3 class="text-3xl lg:text-4xl font-bold leading-tight">Trợ lý AI GO-GPT <br>thế hệ mới</h3>
+                        <p class="text-lg text-gray-500 leading-relaxed">Tương tác an toàn và trò chuyện với câu lệnh "Hey GOFA" giúp bạn lái xe rảnh tay, điều khiển toàn bộ ứng dụng bằng giọng nói mà không cần chạm màn hình.</p>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="bg-gray-100 rounded-[2rem] aspect-video lg:aspect-[4/3] flex items-center justify-center text-gray-400 shadow-xl shadow-gray-200/50 overflow-hidden">
+                            <img src="https://drive.google.com/thumbnail?id=1XnRusgnHrh897wst5sWPX6ra63uIQOLi&sz=w1200" alt="Trợ lý AI GO-GPT" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center gap-12 lg:gap-20">
+                    <div class="flex-1 space-y-6">
+                        <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-3xl">🚦</div>
+                        <h3 class="text-3xl lg:text-4xl font-bold leading-tight">Trạng thái giao thông <br>Real-time</h3>
+                        <p class="text-lg text-gray-500 leading-relaxed">Dữ liệu giao thông được cập nhật thực tế liên tục cho cảnh báo tắc đường chính xác đến 98%, GOFA giúp gợi ý lộ trình thay thế để bạn luôn di chuyển thông suốt.</p>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="bg-gray-100 rounded-[2rem] aspect-video lg:aspect-[4/3] flex items-center justify-center text-gray-400 shadow-xl shadow-gray-200/50 overflow-hidden">
+                            <img src="https://drive.google.com/thumbnail?id=1ngl-q_cF9BLWKy5hu4oAkG-FzNc60u13&sz=w1200" alt="Trạng thái giao thông Real-time" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="reviews" class="py-24 bg-gray-50 px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto relative">
+            <h2 class="text-4xl font-bold text-center mb-16">Người dùng nói gì về GOFA</h2>
+            
+            <div class="absolute top-1/2 -translate-y-1/2 left-0 md:-left-6 lg:-left-12 z-10">
+                <button onclick="slideReview(-1)" class="w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-100 transition-colors border border-gray-100 text-gray-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+            </div>
+            <div class="absolute top-1/2 -translate-y-1/2 right-0 md:-right-6 lg:-right-12 z-10">
+                <button onclick="slideReview(1)" class="w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-100 transition-colors border border-gray-100 text-gray-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+
+            <div id="review-track" class="flex gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-8 pt-4 px-2">
+                
+                <div class="min-w-full md:min-w-[calc(50%-12px)] lg:min-w-[calc(33.333%-16px)] snap-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <p class="italic text-gray-600 mb-8 text-lg">"Từ khi có GOFA, mình yên tâm hẳn khi chạy xe ở cung đường lạ, cảnh báo phạt nguội cực chuẩn."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 text-gofa-green rounded-full flex items-center justify-center font-bold text-lg">T</div>
+                        <div>
+                            <div class="font-bold text-gray-900">Nguyễn Văn T.</div>
+                            <div class="text-sm text-gray-400">Tài xế công nghệ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="min-w-full md:min-w-[calc(50%-12px)] lg:min-w-[calc(33.333%-16px)] snap-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <p class="italic text-gray-600 mb-8 text-lg">"Giao diện HD nhìn trực quan và dễ hiểu. Tính năng 'Hey GOFA' giúp mình lái xe tập trung hơn."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 text-gofa-green rounded-full flex items-center justify-center font-bold text-lg">H</div>
+                        <div>
+                            <div class="font-bold text-gray-900">Lê Thu H.</div>
+                            <div class="text-sm text-gray-400">Nhân viên văn phòng</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="min-w-full md:min-w-[calc(50%-12px)] lg:min-w-[calc(33.333%-16px)] snap-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <p class="italic text-gray-600 mb-8 text-lg">"Cảnh báo tốc độ là cứu cánh cho lái mới như mình. Nhắc nhở rất kịp thời và giọng nói dễ nghe."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 text-gofa-green rounded-full flex items-center justify-center font-bold text-lg">Đ</div>
+                        <div>
+                            <div class="font-bold text-gray-900">Trần Minh Đ.</div>
+                            <div class="text-sm text-gray-400">Lái xe mới</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="min-w-full md:min-w-[calc(50%-12px)] lg:min-w-[calc(33.333%-16px)] snap-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <p class="italic text-gray-600 mb-8 text-lg">"Dữ liệu biển báo rất đầy đủ ở cả các tỉnh xa. Thuật toán tìm đường tránh được nhiều đoạn tắc."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 text-gofa-green rounded-full flex items-center justify-center font-bold text-lg">L</div>
+                        <div>
+                            <div class="font-bold text-gray-900">Phạm Hoàng L.</div>
+                            <div class="text-sm text-gray-400">Phượt thủ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="min-w-full md:min-w-[calc(50%-12px)] lg:min-w-[calc(33.333%-16px)] snap-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <p class="italic text-gray-600 mb-8 text-lg">"Chế độ 'Không bản đồ' rất hay, giúp mình nhận cảnh báo mà không bị xao nhãng bởi màn hình."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 text-gofa-green rounded-full flex items-center justify-center font-bold text-lg">O</div>
+                        <div>
+                            <div class="font-bold text-gray-900">Đỗ Kim O.</div>
+                            <div class="text-sm text-gray-400">Nội trợ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="min-w-full md:min-w-[calc(50%-12px)] lg:min-w-[calc(33.333%-16px)] snap-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <p class="italic text-gray-600 mb-8 text-lg">"Dữ liệu real-time chính xác giúp mình chủ động lộ trình, tiết kiệm rất nhiều thời gian chạy xe."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 text-gofa-green rounded-full flex items-center justify-center font-bold text-lg">K</div>
+                        <div>
+                            <div class="font-bold text-gray-900">Vũ Anh K.</div>
+                            <div class="text-sm text-gray-400">Tài xế đường dài</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="py-24 px-6 bg-white">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="text-4xl font-bold mb-8">Bảng giá GOFA Pro</h2>
+                
+                <!-- Highlight Banner: 1 Tháng Miễn Phí (Có thể click để cuộn) -->
+                <a href="#download" class="bg-gradient-to-r from-green-50 to-green-100/50 border border-green-200 rounded-[2rem] p-6 shadow-sm inline-block max-w-2xl transform hover:-translate-y-1 transition-transform duration-300 cursor-pointer">
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-3xl shadow-sm text-gofa-green shrink-0">🎁</div>
+                        <div class="text-center md:text-left">
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">Đặc quyền cho người dùng mới</h3>
+                            <p class="text-gray-700 font-medium text-lg">Tặng ngay <span class="font-extrabold text-gofa-green text-xl uppercase px-1">1 tháng dùng thử miễn phí</span> mọi tính năng</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                <!-- Gói 1 Năm -->
+                <div class="p-10 rounded-[2rem] border-2 border-gray-100 bg-gray-50 flex flex-col items-center justify-center text-center hover:border-green-200 hover:shadow-lg transition-all">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Gói 1 Năm</h3>
+                    <div class="text-5xl font-extrabold text-gofa-green">350.000<span class="text-2xl font-semibold">đ</span></div>
+                </div>
+                
+                <!-- Gói 2 Năm -->
+                <div class="p-10 rounded-[2rem] border-2 border-gofa-green bg-green-50/30 flex flex-col items-center justify-center text-center relative md:scale-105 shadow-xl shadow-green-900/10">
+                    <div class="absolute -top-4 bg-gofa-green text-white px-5 py-1.5 rounded-full text-sm font-bold tracking-wide shadow-sm">TIẾT KIỆM NHẤT</div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Gói 2 Năm</h3>
+                    <div class="text-5xl font-extrabold text-gofa-green">589.000<span class="text-2xl font-semibold">đ</span></div>
+                </div>
+            </div>
+            
+            <p class="text-center text-gray-400 mt-10 text-sm">* Giá niêm yết trên đã bao gồm VAT. Bạn có thể dễ dàng nâng cấp trực tiếp trong ứng dụng GOFA.</p>
+        </div>
+    </section>
+
+    <section id="faq" class="py-24 bg-gray-50 px-6">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-16">Hỏi đáp thường gặp</h2>
+            <div class="space-y-6">
+                <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+                    <h3 class="font-bold text-lg mb-3">GOFA có hỗ trợ chia sẻ vị trí từ ứng dụng khác không?</h3>
+                    <p class="text-gray-500 leading-relaxed">Có, GOFA cho phép bạn chia sẻ vị trí trực tiếp từ Google Maps chỉ với một chạm vô cùng tiện lợi.</p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+                    <h3 class="font-bold text-lg mb-3">Chế độ "Không bản đồ" hoạt động như thế nào?</h3>
+                    <p class="text-gray-500 leading-relaxed">Chế độ này sẽ ẩn giao diện bản đồ phức tạp, chỉ hiển thị màn hình nền tối giản cùng các thông báo tốc độ và camera quan trọng, giúp tiết kiệm pin và sự tập trung.</p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+                    <h3 class="font-bold text-lg mb-3">Ứng dụng có hỗ trợ trên Apple Carplay/Android Auto không?</h3>
+                    <p class="text-gray-500 leading-relaxed">GOFA có hỗ trợ trên Apple Carplay và Android Auto, ngoài ra đối với sản phẩm Android DVD hay Android Box, cũng có thể cài đặt trực tiếp GOFA.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="download" class="py-32 bg-gofa-green text-white text-center px-6">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-5xl md:text-6xl font-bold mb-6">Sẵn sàng để khởi hành?</h2>
+            <p class="text-xl md:text-2xl opacity-90 mb-12 font-light">Tải ngay GOFA để biến mọi chuyến đi thành những trải nghiệm thông minh và an toàn.</p>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-6">
+                <a href="https://apps.apple.com/vn/app/gofa/id1580007302?l=vi" target="_blank" class="bg-black text-white px-8 py-3.5 rounded-2xl flex items-center justify-center gap-4 hover:scale-105 transition-transform text-left border border-white/20 shadow-2xl min-w-[240px]">
+                    <svg viewBox="0 0 384 512" class="w-9 h-9 fill-current"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+                    <div>
+                        <div class="text-[11px] font-medium tracking-wider opacity-80 leading-tight">Tải GOFA trên</div>
+                        <div class="text-2xl font-semibold leading-tight mt-0.5">App Store</div>
+                    </div>
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=com.gofa.mobile" target="_blank" class="bg-black text-white px-8 py-3.5 rounded-2xl flex items-center justify-center gap-4 hover:scale-105 transition-transform text-left border border-white/20 shadow-2xl min-w-[240px]">
+                    <svg viewBox="0 0 512 512" class="w-8 h-8 fill-current text-white"><path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
+                    <div>
+                        <div class="text-[11px] font-medium tracking-wider opacity-80 leading-tight">Tải GOFA trên</div>
+                        <div class="text-2xl font-semibold leading-tight mt-0.5">Google Play</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Khu vực Liên hệ mới thêm -->
+    <section id="contact" class="py-24 bg-white px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Liên hệ với chúng tôi</h2>
+                <div class="w-16 h-1 bg-gofa-green rounded-full mx-auto mb-6"></div>
+                <p class="text-gray-500 max-w-2xl mx-auto">Nếu bạn có bất kỳ câu hỏi nào hoặc cần hỗ trợ trong quá trình sử dụng GOFA, đừng ngần ngại liên hệ với chúng tôi. Đội ngũ chăm sóc khách hàng luôn sẵn sàng phục vụ bạn.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="bg-gray-50 p-8 rounded-[2rem] text-center border border-gray-100 hover:border-green-200 hover:shadow-lg transition-all group">
+                    <div class="w-16 h-16 bg-white shadow-sm text-gofa-green rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6 group-hover:scale-110 transition-transform">📍</div>
+                    <h3 class="font-bold text-xl mb-3 text-gray-900">Trụ sở chính</h3>
+                    <p class="text-gray-600 leading-relaxed">Tầng 6, tòa nhà Skyline, Văn Quán, Hà Đông, Hà Nội.</p>
+                </div>
+
+                <div class="bg-gray-50 p-8 rounded-[2rem] text-center border border-gray-100 hover:border-green-200 hover:shadow-lg transition-all group">
+                    <div class="w-16 h-16 bg-white shadow-sm text-gofa-green rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6 group-hover:scale-110 transition-transform">📞</div>
+                    <h3 class="font-bold text-xl mb-3 text-gray-900">Hotline hỗ trợ</h3>
+                    <p class="text-gray-600 mb-2">Gọi ngay cho chúng tôi</p>
+                    <a href="tel:0908665965" class="text-xl font-bold text-gofa-green hover:underline">0908 665 965</a>
+                </div>
+
+                <div class="bg-gray-50 p-8 rounded-[2rem] text-center border border-gray-100 hover:border-green-200 hover:shadow-lg transition-all group">
+                    <div class="w-16 h-16 bg-white shadow-sm text-gofa-green rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6 group-hover:scale-110 transition-transform">✉️</div>
+                    <h3 class="font-bold text-xl mb-3 text-gray-900">Email liên hệ</h3>
+                    <p class="text-gray-600 mb-2">Gửi email cho chúng tôi</p>
+                    <a href="mailto:info@gofa.vn" class="text-xl font-bold text-gofa-green hover:underline">info@gofa.vn</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-16 border-t border-gray-100 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+            <a href="#" class="flex items-center hover:opacity-80 transition-opacity">
+                <img src="https://drive.google.com/thumbnail?id=1SMjc7P-F-h4Qqahr2LLTdKZdb6twvAqp&sz=w400" alt="GOFA Logo" class="h-16 w-auto">
+            </a>
+            <div class="flex flex-wrap justify-center items-center gap-10 text-lg font-bold text-gray-700 tracking-wide">
+                <a href="#" class="hover:text-black transition-colors">Về chúng tôi</a>
+                <button onclick="openModal('terms-modal')" class="hover:text-black transition-colors focus:outline-none">Điều khoản</button>
+                <button onclick="openModal('privacy-modal')" class="hover:text-black transition-colors focus:outline-none">Bảo mật</button>
+                <a href="https://www.facebook.com/gofatechjsc/" target="_blank" class="flex items-center gap-1.5 hover:text-[#1877F2] transition-colors">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd" />
+                    </svg>
+                    Liên hệ
+                </a>
+            </div>
+            <div class="text-base text-gray-400">© 2026 GOFA. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <!-- Các menu chức năng nổi tự động (Scroll to top / Download App) -->
+    <div id="floating-actions" class="fixed bottom-10 right-6 md:right-10 flex flex-col items-end gap-4 z-50 transition-all duration-500 translate-y-20 opacity-0 pointer-events-none">
+        <!-- Nút cuộn lên trên cùng -->
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="w-16 h-16 bg-white text-gray-800 rounded-full flex items-center justify-center shadow-2xl border border-gray-100 hover:bg-green-50 hover:text-[#008b52] transition-all duration-300 transform hover:-translate-y-1 focus:outline-none group">
+            <svg class="w-8 h-8 animate-bounce-up text-[#008b52]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 15l7-7 7 7"></path></svg>
+        </button>
+        
+        <!-- Nút Tải ứng dụng nổi (Không Text, Ô tròn to) -->
+        <a href="#download" class="relative overflow-hidden bg-gradient-to-r from-[#008b52] to-[#00b368] text-white w-16 h-16 rounded-full shadow-2xl shadow-green-900/30 flex items-center justify-center hover:scale-110 hover:-translate-y-1 transition-all duration-300 group" aria-label="Tải ứng dụng">
+            <svg class="w-8 h-8 animate-bounce group-hover:animate-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <!-- Tia sáng chạy ngang -->
+            <span class="absolute top-0 -left-[100%] w-1/2 h-full block bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[45deg] animate-shine"></span>
+        </a>
+    </div>
+
+    <!-- MODAL: ĐIỀU KHOẢN DỊCH VỤ -->
+    <div id="terms-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center px-4">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onclick="closeModal('terms-modal')"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative bg-white w-full max-w-4xl max-h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300" id="terms-content">
+            <!-- Header -->
+            <div class="px-8 py-5 border-b border-gray-100 flex justify-between items-center bg-white z-10">
+                <h2 class="text-2xl font-bold text-gray-900">Điều khoản dịch vụ</h2>
+                <button onclick="closeModal('terms-modal')" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-900 transition-colors focus:outline-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Body -->
+            <div class="p-8 overflow-y-auto modal-content-scroll bg-gray-50">
+                <div class="bg-white p-8 rounded-2xl shadow-sm text-gray-600 text-[15px] leading-relaxed space-y-6">
+                    <p class="font-medium text-gray-800">Các điều khoản dịch vụ này (“điều khoản dịch vụ”) là thỏa thuận pháp lý giữa bạn và công ty cổ phần công nghệ GOFA và/hoặc các công ty liên kết liên quan của GOFA (gọi chung là GOFA) về GOFA (“dịch vụ”) do GOFA hoặc nhà cung cấp bên thứ ba hay bên cấp phép của GOFA cung cấp.</p>
+                    <p>Bằng cách đồng ý với những điều khoản dịch vụ này hoặc cài đặt hay sử dụng dịch vụ, bạn đồng ý chịu sự ràng buộc của những điều khoản dịch vụ này. Nếu bạn không đồng ý với điều khoản dịch vụ này, vui lòng không cài đặt hay sử dụng dịch vụ.</p>
+                    <p>GOFA, là một ứng dụng và dịch vụ liên quan do GOFA cung cấp. GOFA cho phép bạn tìm kiếm địa chỉ, tìm kiếm đường đi, dẫn đường và tra cứu phạt nguội. Dịch vụ hoặc một số tính năng của dịch vụ có thể bị tắt hoặc ngừng lại theo các luật, quy định hoặc bất cứ nguyên tắc nào được áp dụng tại khu vực của bạn.</p>
+                    <p>Điều khoản dịch vụ này bổ sung cho điều khoản và điều kiện của dịch vụ GOFA (“điều khoản và điều kiện về dịch vụ”) có sẵn tại điều khoản dịch vụ GOFA áp dụng đối với những tài khoản của bạn đã đăng ký với GOFA (“tài khoản GOFA ”). Bạn phải có một tài khoản GOFA để sử dụng dịch vụ.</p>
+                    <p>Bạn xác nhận và đồng ý rằng GOFA và/hoặc các bên được GOFA ủy thác có thể thu thập và sử dụng những thông tin cần thiết để cung cấp dịch vụ và để cập nhật, nâng cao hoặc cải tiến dịch vụ. Thông tin của bạn sẽ luôn được xử lý phù hợp với luật áp dụng và chính sách bảo mật của GOFA.</p>
+                    
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">1. Cấp phép</h3>
+                    <p>Theo các điều khoản của Điều khoản dịch vụ này, GOFA cấp cho bạn một giấy phép hạn chế, không độc quyền và có thể hủy ngang để cài đặt, truy cập và sử dụng DỊCH VỤ. Các dịch vụ và tính năng do DỊCH VỤ cung cấp có thể thay đổi hoặc bị giới hạn tùy thuộc vào một số yếu tố nhất định bao gồm nhưng không giới hạn ở quốc gia, thiết bị, hệ điều hành hoặc nhà điều hành mạng của bạn.</p>
+                    <p>Các thông tương dữ liệu giao thông được GOFA cung cấp mang tính tham khảo, bạn hãy luôn giữ sự tập trung quan sát trong quá trình lái xe để đảm bảo chấp hành đúng quy tắc giao thông và giữ gìn an toàn cho bản thân cũng như những người xung quanh và cả cộng đồng.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">2. Bảo lưu các Quyền và Quyền sở hữu</h3>
+                    <p>DỊCH VỤ này bao gồm phần mềm và dữ liệu được các bên thứ ba cung cấp. Bạn xác nhận rằng DỊCH VỤ thuộc quyền sở hữu của GOFA và bên cấp phép của GOFA và được bảo vệ theo luật và hiệp định hiện hành về bản quyền và quyền sở hữu trí tuệ.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">3. Hạn chế</h3>
+                    <p>Bạn không được phép (i) đảo ngược kỹ thuật, dịch ngược, tháo rời hoặc tìm cách phát hiện mã nguồn hoặc các thuật toán của DỊCH VỤ; (ii) sửa đổi hoặc vô hiệu hóa bất kỳ tính năng nào của DỊCH VỤ; (iii) tạo ra những tác phẩm phái sinh dựa trên DỊCH VỤ...</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">4. Chính sách tranh chấp bản quyền</h3>
+                    <p>GOFA có quyền (i) chặn truy cập hoặc xóa tài liệu mà chúng tôi tin là tài liệu có bản quyền đã được bạn sao chép và phân phối trái phép và (ii) xóa và ngừng DỊCH VỤ đối với những người tái phạm.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">5. Bản cập nhật, Thay đổi hoặc Tạm dừng DỊCH VỤ</h3>
+                    <p>Tại bất kỳ thời điểm nào, GOFA có thể cung cấp hoặc tạo bản cập nhật hoặc nâng cấp cho DỊCH VỤ (“Bản cập nhật”), bao gồm nhưng không chỉ giới hạn ở các bản vá lỗi, cải tiến dịch vụ, tính năng mới, xóa các chức năng hiện có hoặc sửa đổi DỊCH VỤ.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">6. Dịch vụ và Nội dung của bên thứ ba</h3>
+                    <p>Bạn cũng có thể được cung cấp dịch vụ và/hoặc nội dung của bên thứ ba thông qua DỊCH VỤ. Trong phạm vi được pháp luật cho phép, GOFA khước từ mọi bảo đảm, điều kiện hoặc cam đoan về các khía cạnh liên quan đến nội dung và dịch vụ của bên thứ ba.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">7. Đồng ý thu thập và Sử dụng dữ liệu</h3>
+                    <p>Bạn xác nhận và đồng ý rằng GOFA và/hoặc các bên được GOFA ủy thác có thể thu thập và sử dụng những thông tin cần thiết để cung cấp DỊCH VỤ và Bản cập nhật, nâng cao hoặc cải thiện DỊCH VỤ, và bảo trì Sản phẩm và/hoặc Sản phẩm của bên thứ ba mà bạn kết nối.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">8. Truy cập dữ liệu</h3>
+                    <p>Một số tính năng của DỊCH VỤ và việc cập nhật hoặc nâng cấp DỊCH VỤ có thể yêu cầu thiết bị di động của bạn có truy cập internet và có thể chịu các hạn chế do nhà cung cấp mạng hoặc internet của bạn đặt ra.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">9. Chi phí và Quảng cáo</h3>
+                    <p>Mặc dù GOFA ban đầu chỉ được cung cấp cho bạn với các tính năng miễn phí nhưng GOFA bảo lưu quyền thêm tính năng và chức năng có thu phí trong tương lai. GOFA cũng bảo lưu quyền hiển thị quảng cáo liên quan đến GOFA.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">10. Tuân thủ pháp luật</h3>
+                    <p>Bạn xác nhận và đồng ý tuân thủ tất cả luật và quy định áp dụng liên quan đến việc sử dụng DỊCH VỤ, bao gồm nhưng không giới hạn ở tất cả luật và quy định áp dụng về lái xe.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">11. Chấm dứt</h3>
+                    <p>Điều khoản dịch vụ này có hiệu lực cho tới khi được chấm dứt. Bạn có thể chấm dứt Điều khoản dịch vụ bằng việc đóng TÀI KHOẢN GOFA của bạn.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">12. Tuyên bố miễn trừ trách nhiệm bảo đảm</h3>
+                    <p class="uppercase text-sm">TRONG PHẠM VI TỐI ĐA ĐƯỢC LUẬT ÁP DỤNG CHO PHÉP, DỊCH VỤ ĐƯỢC GOFA CUNG CẤP TRÊN CƠ SỞ “NGUYÊN TRẠNG” VÀ “SẴN CÓ” MÀ KHÔNG CÓ BẢO ĐẢM HOẶC ĐIỀU KIỆN HỢP ĐỒNG DƯỚI BẤT KỲ HÌNH THỨC NÀO...</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">13. Giới hạn trách nhiệm pháp lý</h3>
+                    <p>ĐIỀU QUAN TRỌNG LÀ BẠN PHẢI SAO LƯU DỮ LIỆU TRÊN THIẾT BỊ CỦA BẠN TRƯỚC KHI SỬ DỤNG DỊCH VỤ ĐỂ TRÁNH MẤT DỮ LIỆU. GOFA SẼ KHÔNG CHỊU TRÁCH NHIỆM CHO BẤT KỲ DỮ LIỆU NÀO BẠN LÀM MẤT DO VIỆC BẠN SỬ DỤNG DỊCH VỤ.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">14. Luật áp dụng và giải quyết tranh chấp</h3>
+                    <p>(a) Luật áp dụng. Điều khoản dịch vụ chịu sự chi phối của pháp luật của nước sở tại nơi bạn đang cư trú.<br>
+                    (b) Giải quyết tranh chấp. Nếu bạn là khách hàng thì Tòa án tại lãnh thổ nơi bạn đang cư trú có thẩm quyền không độc quyền...<br>
+                    (c) Tranh chấp giữa người dùng. Nếu có tranh chấp giữa bạn và Người dùng khác liên quan đến DỊCH VỤ, bạn đồng ý rằng GOFA không có nghĩa vụ phải tham gia.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">15. Toàn bộ thỏa thuận</h3>
+                    <p>Điều khoản dịch vụ là toàn bộ thỏa thuận giữa bạn và GOFA liên quan đến DỊCH VỤ và thay thế tất cả các thông tin, đề nghị và tuyên bố trước đây.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">16. Thay đổi Điều khoản dịch vụ</h3>
+                    <p>Vui lòng kiểm tra lại các sửa đổi đối với Điều khoản dịch vụ này. Nếu GOFA thực hiện sửa đổi quan trọng, GOFA sẽ thông báo cho bạn.</p>
+
+                    <h3 class="text-lg font-bold text-gray-900 pt-4">17. Các quyền xin cấp phép từ người dùng</h3>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Quyền thông báo từ ứng dụng</li>
+                        <li>Quyền cho phép ứng dụng truy cập thiết bị người dùng</li>
+                        <li>Quyền cho phép ứng dụng hiển thị trên ứng dụng khác</li>
+                    </ul>
+                    <p class="italic text-gray-400 mt-4">[Cập nhật ngày 23 tháng 09 năm 2023]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CHÍNH SÁCH BẢO MẬT -->
+    <div id="privacy-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center px-4">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onclick="closeModal('privacy-modal')"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative bg-white w-full max-w-3xl max-h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300" id="privacy-content">
+            <!-- Header -->
+            <div class="px-8 py-5 border-b border-gray-100 flex justify-between items-center bg-white z-10">
+                <h2 class="text-2xl font-bold text-gray-900">Chính sách bảo mật</h2>
+                <button onclick="closeModal('privacy-modal')" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-900 transition-colors focus:outline-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Body -->
+            <div class="p-8 overflow-y-auto modal-content-scroll bg-gray-50">
+                <div class="bg-white p-8 rounded-2xl shadow-sm text-gray-600 text-[15px] leading-relaxed space-y-6">
+                    <p class="font-medium text-gray-800">GOFA hiểu rằng việc giữ bảo mật thông tin của khách hàng đóng vai trò vô cùng quan trọng, đặc biệt trong bối cảnh vấn đề thu thập và bảo mật dữ liệu đang trở thành mối quan tâm hàng đầu.</p>
+                    <p>Chúng tôi tin rằng bạn sẽ trải nghiệm sự riêng tư đúng nghĩa khi thông tin cá nhân được bảo vệ tốt. Vì sự riêng tư của bạn, GOFA cam kết không bán hay cho thuê thông tin cá nhân liên quan đến khách hàng cho bất kỳ bên thứ ba nào. Mọi thông tin bạn cung cấp cho chúng tôi đều được bảo mật tối đa.</p>
+                    <p>Chính sách bảo mật này quy định cách thức GOFA thu thập và sử dụng thông tin cá nhân bạn cung cấp cho chúng tôi.</p>
+                    
+                    <hr class="border-gray-100 my-6">
+
+                    <h3 class="text-lg font-bold text-gray-900">Sử dụng và chia sẻ thông tin</h3>
+                    <p>Chúng tôi sử dụng thông tin thu thập được về bạn cho các mục đích sau:</p>
+                    <ul class="list-disc pl-5 space-y-2 bg-green-50/50 p-4 rounded-xl border border-green-100">
+                        <li>Trao đổi với bạn về sản phẩm và dịch vụ của chúng tôi</li>
+                        <li>Tùy chỉnh và cải thiện dịch vụ dành cho bạn</li>
+                        <li>Phục vụ các chiến dịch khuyến mại và thúc đẩy tương tác</li>
+                        <li>Cho mục đích quảng cáo</li>
+                        <li>Điều chỉnh phạm vi và mục đích sử dụng thông tin cá nhân theo yêu cầu của bạn</li>
+                    </ul>
+                    <p>Cuối cùng, chúng tôi cũng có thể chia sẻ thông tin cá nhân của bạn để tuân thủ luật và quy định hiện hành, các yêu cầu hợp pháp khác hoặc để bảo vệ quyền lợi của chúng tôi.</p>
+                    
+                    <hr class="border-gray-100 my-6">
+
+                    <h3 class="text-lg font-bold text-gray-900">Các quyền xin cấp phép từ người dùng:</h3>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Quyền thông báo từ ứng dụng</li>
+                        <li>Quyền cho phép ứng dụng truy cập vị trí thiết bị người dùng</li>
+                        <li>Quyền cho phép ứng dụng hiển thị trên ứng dụng khác</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Script cho phần đánh giá
+        function slideReview(direction) {
+            const track = document.getElementById('review-track');
+            const cardWidth = track.firstElementChild.offsetWidth + 24; 
+            track.scrollBy({
+                left: direction * cardWidth,
+                behavior: 'smooth'
+            });
+        }
+
+        // Script điều khiển Modal
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = modalId === 'terms-modal' ? document.getElementById('terms-content') : document.getElementById('privacy-content');
+            
+            // Hiển thị modal
+            modal.classList.remove('hidden');
+            
+            // Trigger animation
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            // Ngăn cuộn trang web ở phía sau
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = modalId === 'terms-modal' ? document.getElementById('terms-content') : document.getElementById('privacy-content');
+            
+            // Chạy animation thu nhỏ
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            // Đợi animation xong rồi mới ẩn
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                // Cho phép cuộn trang web trở lại
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        // Bắt sự kiện ấn phím ESC để đóng modal
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                if (!document.getElementById('terms-modal').classList.contains('hidden')) {
+                    closeModal('terms-modal');
+                }
+                if (!document.getElementById('privacy-modal').classList.contains('hidden')) {
+                    closeModal('privacy-modal');
+                }
+            }
+        });
+
+        // Xử lý các Menu nổi bật (Tải ứng dụng / Scroll lên đỉnh) khi cuộn trang
+        window.addEventListener('scroll', function() {
+            const floatingActions = document.getElementById('floating-actions');
+            // Chiều cao navbar là h-28 (khoảng 112px), hiện popup khi người dùng lướt qua mức này
+            if (window.scrollY > 150) {
+                floatingActions.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+                floatingActions.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+            } else {
+                floatingActions.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                floatingActions.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+            }
+        });
+
+        // ==========================================
+        // SCRIPT CHO SLIDER ĐẦU TRANG (INFINITE LOOP)
+        // ==========================================
+        const heroTrack = document.getElementById('hero-slider-track');
+        let autoSlideInterval;
+
+        if (heroTrack) {
+            const originalSlides = Array.from(heroTrack.children);
+            const realSlidesCount = originalSlides.length;
+            let currentHeroSlide = 1; // Bắt đầu ở slide thật số 1 (do 0 là ảnh clone)
+            let isTransitioning = false;
+
+            // Clone ảnh đầu và ảnh cuối để tạo vòng lặp vô cực
+            const firstClone = originalSlides[0].cloneNode(true);
+            const lastClone = originalSlides[realSlidesCount - 1].cloneNode(true);
+            
+            heroTrack.appendChild(firstClone);
+            heroTrack.insertBefore(lastClone, originalSlides[0]);
+
+            // Setup vị trí ban đầu ẩn đi ảnh clone cuối
+            heroTrack.style.transform = `translateX(-100%)`;
+
+            // Hàm vẽ dấu chấm
+            function updateHeroDots() {
+                const dotsContainer = document.getElementById('hero-slider-dots');
+                dotsContainer.innerHTML = '';
+                
+                // Tính toán index thực cho các dấu chấm (từ 0 tới 3)
+                let dotIndex = currentHeroSlide - 1;
+                if (dotIndex < 0) dotIndex = realSlidesCount - 1;
+                if (dotIndex >= realSlidesCount) dotIndex = 0;
+
+                for (let i = 0; i < realSlidesCount; i++) {
+                    const dot = document.createElement('button');
+                    dot.className = `h-2.5 rounded-full transition-all duration-300 focus:outline-none ${i === dotIndex ? 'bg-gofa-green w-8' : 'bg-white/60 hover:bg-white w-2.5'}`;
+                    dot.onclick = () => goToHeroSlide(i + 1);
+                    dotsContainer.appendChild(dot);
+                }
+            }
+
+            // Hàm di chuyển qua lại
+            function moveHeroSlide(direction) {
+                if (isTransitioning) return;
+                currentHeroSlide += direction;
+                updateHeroSlider();
+                resetAutoSlide();
+            }
+
+            // Hàm bấm trực tiếp vào chấm
+            function goToHeroSlide(index) {
+                if (isTransitioning || currentHeroSlide === index) return;
+                currentHeroSlide = index;
+                updateHeroSlider();
+                resetAutoSlide();
+            }
+
+            // Xử lý hiệu ứng trượt
+            function updateHeroSlider() {
+                isTransitioning = true;
+                heroTrack.style.transition = 'transform 0.7s ease-out';
+                heroTrack.style.transform = `translateX(-${currentHeroSlide * 100}%)`;
+                updateHeroDots();
+            }
+
+            // Bắt sự kiện khi trượt xong để reset vị trí lén lút (không animation)
+            heroTrack.addEventListener('transitionend', () => {
+                isTransitioning = false;
+                if (currentHeroSlide === 0) {
+                    // Nếu lùi qua ảnh 1 chạm tới clone của ảnh cuối -> reset về vị trí thật của ảnh cuối
+                    heroTrack.style.transition = 'none';
+                    currentHeroSlide = realSlidesCount;
+                    heroTrack.style.transform = `translateX(-${currentHeroSlide * 100}%)`;
+                } else if (currentHeroSlide === realSlidesCount + 1) {
+                    // Nếu tiến qua ảnh 4 chạm tới clone của ảnh 1 -> reset về vị trí thật của ảnh 1
+                    heroTrack.style.transition = 'none';
+                    currentHeroSlide = 1;
+                    heroTrack.style.transform = `translateX(-${currentHeroSlide * 100}%)`;
+                }
+            });
+
+            // Tự động lướt
+            function startAutoSlide() {
+                autoSlideInterval = setInterval(() => {
+                    moveHeroSlide(1);
+                }, 4000);
+            }
+
+            // Chống trượt lố khi click tay
+            function resetAutoSlide() {
+                clearInterval(autoSlideInterval);
+                startAutoSlide();
+            }
+
+            // Khởi chạy
+            updateHeroDots();
+            startAutoSlide();
+        }
+    </script>
+</body>
+</html>
